@@ -1,69 +1,65 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import type { CV } from "@/lib/schemas";
+import { CVStep } from "./components/CVStep";
+import { LetterStep } from "./components/LetterStep";
+import { MatchStep } from "./components/MatchStep";
+import { OffersStep, type SavedOffer } from "./components/OffersStep";
+
+const tabs = [
+  { id: "cv", label: "1. Mon CV" },
+  { id: "offers", label: "2. Mes offres" },
+  { id: "match", label: "3. Correspondance" },
+  { id: "letter", label: "4. Ma lettre" },
+] as const;
+
+type TabId = (typeof tabs)[number]["id"];
 
 export default function Home() {
+  const [tab, setTab] = useState<TabId>("cv");
+  // Tout reste en mémoire : recharger la page efface les données.
+  const [cv, setCV] = useState<CV | null>(null);
+  const [offers, setOffers] = useState<SavedOffer[]>([]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="max-w-3xl w-full mx-auto p-6 flex flex-col gap-6">
+      <header>
+        <h1 className="text-2xl font-bold">Matching alternance</h1>
+        <p className="text-gray-600">
+          Analysez vos chances sur des offres d&apos;alternance et améliorez votre candidature.
+        </p>
+      </header>
+
+      <nav className="flex gap-2 border-b">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-2 -mb-px border-b-2 ${
+              tab === t.id ? "border-black font-semibold" : "border-transparent text-gray-500 hover:text-black"
+            }`}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {t.label}
+            {t.id === "cv" && cv && " ✓"}
+            {t.id === "offers" && offers.length > 0 && ` (${offers.length})`}
+          </button>
+        ))}
+      </nav>
+
+      {/* Les onglets restent montés (simplement cachés) pour ne pas perdre le texte saisi. */}
+      <div hidden={tab !== "cv"}>
+        <CVStep cv={cv} onChange={setCV} />
+      </div>
+      <div hidden={tab !== "offers"}>
+        <OffersStep offers={offers} onChange={setOffers} />
+      </div>
+      <div hidden={tab !== "match"}>
+        <MatchStep cv={cv} offers={offers} />
+      </div>
+      <div hidden={tab !== "letter"}>
+        <LetterStep cv={cv} offers={offers} />
+      </div>
+    </main>
   );
 }
