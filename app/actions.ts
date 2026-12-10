@@ -32,6 +32,26 @@ function checkLength(text: string): string | null {
   return null;
 }
 
+// Parcourt une erreur et ses causes (cause, lastError, errors) pour trouver la vraie raison.
+function errorChain(e: unknown, depth = 0): Record<string, unknown>[] {
+  if (!e || typeof e !== "object" || depth > 5) return [];
+  const err = e as Record<string, unknown>;
+  const nested = [err.cause, err.lastError, ...(Array.isArray(err.errors) ? err.errors : [])];
+  return [err, ...nested.flatMap((n) => errorChain(n, depth + 1))];
+}
+
+// Message affiché à l'utilisateur : neutre, sans détail technique (modèle, serveur…).
+// Le détail reste dans les logs du serveur (console.error) pour le développeur.
+function aiErrorMessage(e: unknown, fallback: string): string {
+  const unreachable = errorChain(e).some(
+    (err) => err.code === "ECONNREFUSED" || String(err.message ?? "").includes("Cannot connect to API")
+  );
+  if (unreachable) {
+    return "Le service d'analyse est indisponible pour le moment. Réessaie dans quelques instants.";
+  }
+  return fallback;
+}
+
 export async function extractOffer(text: string): Promise<Result<Offer>> {
   const trimmed = text.trim();
   const lengthError = checkLength(trimmed);
@@ -55,7 +75,7 @@ export async function extractOffer(text: string): Promise<Result<Offer>> {
     return { ok: true, data: output, durationMs: Date.now() - start };
   } catch (e) {
     console.error("[extractOffer]", e);
-    return { ok: false, error: "Impossible d'analyser ce texte." };
+    return { ok: false, error: aiErrorMessage(e, "Impossible d'analyser ce texte.") };
   }
 }
 
@@ -83,7 +103,7 @@ export async function extractCV(text: string): Promise<Result<CV>> {
   } catch (e) {
     // On ne logue pas le texte du CV : il contient des données personnelles.
     console.error("[extractCV]", e);
-    return { ok: false, error: "Impossible d'analyser ce texte." };
+    return { ok: false, error: aiErrorMessage(e, "Impossible d'analyser ce texte.") };
   }
 }
 
@@ -151,7 +171,7 @@ export async function matchOffer(cvInput: CV, offerInput: Offer): Promise<Result
     };
   } catch (e) {
     console.error("[matchOffer]", e);
-    return { ok: false, error: "Impossible d'analyser cette offre." };
+    return { ok: false, error: aiErrorMessage(e, "Impossible d'analyser cette offre.") };
   }
 }
 
@@ -200,6 +220,6 @@ export async function reviewLetter(cvInput: CV, offerInput: Offer, letter: strin
   } catch (e) {
     // On ne logue pas la lettre : elle contient des données personnelles.
     console.error("[reviewLetter]", e);
-    return { ok: false, error: "Impossible d'analyser cette lettre." };
+    return { ok: false, error: aiErrorMessage(e, "Impossible d'analyser cette lettre.") };
   }
 }

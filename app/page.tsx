@@ -60,6 +60,35 @@ export default function Home() {
       <div hidden={tab !== "letter"}>
         <LetterStep cv={cv} offers={offers} />
       </div>
+
+      {/* Transparence (AI Act) : ce que fait l'IA, ses limites, où vont les données. */}
+      <footer className="mt-8 border-t pt-4 text-sm text-gray-600">
+        <details>
+          <summary className="cursor-pointer font-medium">À propos de l&apos;IA utilisée</summary>
+          <ul className="mt-2 list-disc pl-5 flex flex-col gap-1">
+            <li>
+              Cet outil utilise une IA pour analyser ton CV, tes offres et ta lettre. Ces textes ne sont pas
+              enregistrés : recharger la page efface tout.
+            </li>
+            <li>
+              L&apos;IA extrait les informations et rédige les explications. Les scores sont calculés par des
+              règles fixes, visibles dans « Détail du calcul ».
+            </li>
+            <li>
+              L&apos;IA peut se tromper ou oublier une information. Vérifie toujours ce
+              qu&apos;elle propose : tu peux tout corriger.
+            </li>
+            <li>
+              Les données personnelles (âge, genre, adresse, photo, nationalité…) sont ignorées et n&apos;entrent
+              jamais dans le score.
+            </li>
+            <li>
+              Les scores t&apos;aident à t&apos;orienter et à progresser : ils ne remplacent ni ton jugement, ni
+              celui d&apos;un recruteur, et ne doivent pas servir à trier des candidats.
+            </li>
+          </ul>
+        </details>
+      </footer>
     </main>
   );
 }

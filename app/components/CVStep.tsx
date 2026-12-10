@@ -49,7 +49,7 @@ export function CVStep({ cv, onChange }: { cv: CV | null; onChange: (cv: CV | nu
       </button>
 
       <p className="text-xs text-gray-500">
-        Votre CV est analysé localement et n&apos;est pas enregistré. Les données personnelles
+        Votre CV n&apos;est pas enregistré. Les données personnelles
         (âge, adresse, contact, photo…) sont ignorées.
       </p>
 
