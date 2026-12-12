@@ -73,13 +73,3 @@ Il n'y a pas de base de données : tout reste en mémoire, et recharger la page 
 
 Le projet utilise **qwen3:8b**, exécuté en local avec Ollama.
 
-**Pourquoi ce choix :**
-
-- **Confidentialité** : un CV contient des données personnelles, et ici elles ne quittent pas l'ordinateur.
-- **Coût** : pas de clé API ni de facturation à l'usage.
-- **Taille** : le modèle est assez léger pour tourner sur un ordinateur personnel, de préférence avec une carte graphique.
-- **Réponses structurées** : il renvoie du JSON conforme aux schémas Zod, ce dont toute l'application dépend.
-
-**Ses limites :** un petit modèle se trompe plus souvent qu'un grand. C'est pourquoi l'étudiant peut corriger chaque extraction, et le score CV / offre est calculé par le code plutôt que par l'IA.
-
-Pour essayer un autre modèle Ollama, il suffit de le télécharger, de changer `AI_MODEL` dans `.env.local` et de redémarrer l'application.
