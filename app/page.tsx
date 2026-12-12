@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { CV } from "@/lib/schemas";
 import { CVStep } from "./components/CVStep";
@@ -88,6 +89,10 @@ export default function Home() {
             </li>
           </ul>
         </details>
+        {/* Nouvel onglet : quitter cette page effacerait le CV et les offres, gardés en mémoire. */}
+        <Link href="/limites" target="_blank" className="mt-3 inline-block underline">
+          Limites connues de l&apos;IA (nouvel onglet)
+        </Link>
       </footer>
     </main>
   );

@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Installation
 
-## Getting Started
+membre du groupe :
 
-First, run the development server:
+Salimou
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Prérequis :** [Node.js](https://nodejs.org) 20.9 ou plus et [Ollama](https://ollama.com).
+
+1. Récupérer le projet et installer les dépendances :
+
+   ```bash
+   git clone https://github.com/Salimou95/Matching-alternance.git
+   cd Matching-alternance
+   npm install
+   ```
+
+2. Télécharger le modèle (environ 5 Go) :
+
+   ```bash
+   ollama pull qwen3:8b
+   ```
+
+3. Créer un fichier `.env.local` à la racine :
+
+   ```
+   AI_MODEL=qwen3:8b
+   ```
+
+4. Vérifier qu'Ollama est lancé, puis démarrer l'application :
+
+   ```bash
+   npm run dev
+   ```
+
+5. Ouvrir http://localhost:3000.
+
+En cas de problème, http://localhost:3000/api/hello permet de vérifier que le modèle répond.
+
+## Architecture
+
+**Technologies :** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vercel AI SDK 7, Zod 4, Ollama.
+
+```
+app/
+├── page.tsx             # page unique en 4 onglets
+├── actions.ts           # appels à l'IA, côté serveur
+├── components/          # un composant par onglet, et les formulaires
+└── api/hello/route.ts   # test de connexion au modèle
+lib/
+├── ai.ts                # choix du modèle
+├── prompts.ts           # prompts versionnés
+├── schemas.ts           # schémas Zod des réponses attendues
+├── scoring.ts           # calcul du score CV / offre
+└── letter-checks.ts     # calcul du score de la lettre
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Le parcours :**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Mon CV** et **Mes offres** : l'étudiant colle un texte, l'IA en extrait les informations, puis il les corrige.
+2. **Correspondance** : l'IA vérifie chaque compétence en citant une preuve du CV, le code calcule le score, puis l'IA l'explique.
+3. **Ma lettre** : le code vérifie des critères objectifs et l'IA note la qualité.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Les scores sur 100 :**
 
-## Learn More
+| Score | Répartition |
+|---|---|
+| CV / offre | Compétences obligatoires 60, compétences « un plus » 15, critères pratiques 25 |
+| Lettre | Critères vérifiés par le code 40, qualité notée par l'IA 60 |
 
-To learn more about Next.js, take a look at the following resources:
+Il n'y a pas de base de données : tout reste en mémoire, et recharger la page efface les données.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Choix du modèle
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Le projet utilise **qwen3:8b**, exécuté en local avec Ollama.
 
-## Deploy on Vercel
+**Pourquoi ce choix :**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Confidentialité** : un CV contient des données personnelles, et ici elles ne quittent pas l'ordinateur.
+- **Coût** : pas de clé API ni de facturation à l'usage.
+- **Taille** : le modèle est assez léger pour tourner sur un ordinateur personnel, de préférence avec une carte graphique.
+- **Réponses structurées** : il renvoie du JSON conforme aux schémas Zod, ce dont toute l'application dépend.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Ses limites :** un petit modèle se trompe plus souvent qu'un grand. C'est pourquoi l'étudiant peut corriger chaque extraction, et le score CV / offre est calculé par le code plutôt que par l'IA.
+
+Pour essayer un autre modèle Ollama, il suffit de le télécharger, de changer `AI_MODEL` dans `.env.local` et de redémarrer l'application.
